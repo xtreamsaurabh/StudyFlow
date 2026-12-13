@@ -38,10 +38,28 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Build APK
+     - name: Build APK
         run: |
+          set +e
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --stacktrace --console=plain > build.log 2>&1
+          BUILD_STATUS=$?
+
+          echo "===== ERROR DETAILS ====="
+          grep -n -E "What went wrong:|Execution failed for task|Could not|Unresolved reference|Caused by:|FAILURE:" build.log | tail -n 60 || true
+
+          echo "===== LAST 100 LOG LINES ====="
+          tail -n 100 build.log
+
+          exit "$BUILD_STATUS"
+
+      - name: Upload Build Log
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: StudyFlow-Build-Log
+          path: build.log
+          if-no-files-found: warn
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
