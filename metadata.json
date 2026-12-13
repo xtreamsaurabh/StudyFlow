@@ -1,0 +1,6 @@
+{
+  "name": "StudyFlow",
+  "description": "Smart student study companion with universal timer, dynamic subjects, syllabus tracker, analytics, study groups, and StudyFlow AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,338 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile, dynamic education settings, goals, and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Student display name" },
+        "educationLevel": { "type": "string", "description": "Selected education level" },
+        "classOrCourse": { "type": "string", "description": "Class 1-12 or higher education course" },
+        "board": { "type": "string", "description": "Education board (CBSE, ICSE, State Boards, etc.)" },
+        "stream": { "type": "string", "description": "Academic stream (PCM, PCB, Commerce, Arts, etc.)" },
+        "degreeCourse": { "type": "string", "description": "College/University degree or course" },
+        "semester": { "type": "string", "description": "College/University semester or year" },
+        "targetExams": { "type": "array", "description": "List of selected competitive examinations" },
+        "targetExamYear": { "type": "string", "description": "Target examination year" },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily study goal in minutes" },
+        "language": { "type": "string", "enum": ["en", "hi"], "description": "Preferred UI and AI language" },
+        "studySchedule": { "type": "string", "description": "Preferred study schedule slot" },
+        "weakSubjects": { "type": "array", "description": "Weak subjects list" },
+        "strongSubjects": { "type": "array", "description": "Strong subjects list" },
+        "darkTheme": { "type": "boolean", "description": "Dark mode enabled flag" },
+        "notificationsEnabled": { "type": "boolean", "description": "Study notifications enabled" },
+        "aiDataPermission": { "type": "boolean", "description": "Explicit user permission for AI to analyze study statistics" },
+        "pomodoroWorkMinutes": { "type": "integer", "description": "Pomodoro focus interval in minutes" },
+        "pomodoroBreakMinutes": { "type": "integer", "description": "Pomodoro break interval in minutes" },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether initial onboarding has been completed" },
+        "publicProfileEnabled": { "type": "boolean", "description": "Privacy toggle; false by default" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "educationLevel",
+        "classOrCourse",
+        "board",
+        "dailyGoalMinutes",
+        "language",
+        "darkTheme",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Dynamic subject configured for the student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "examTag": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "targetHours": { "type": "integer" },
+        "customSubject": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "examTag", "colorHex", "targetHours", "customSubject", "createdAt", "updatedAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Chapter and topic syllabus tracking per subject and exam.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "examTag": { "type": "string" },
+        "title": { "type": "string" },
+        "syllabusSource": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "status": { "type": "string", "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NEEDS_REVISION"] },
+        "completionPercent": { "type": "integer" },
+        "practiceCount": { "type": "integer" },
+        "revisionCount": { "type": "integer" },
+        "notesSummary": { "type": "string" },
+        "topics": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectId", "examTag", "title", "status", "completionPercent", "createdAt", "updatedAt"]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Recorded study session from timer or manual entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterName": { "type": "string" },
+        "topicName": { "type": "string" },
+        "studyMode": { "type": "string" },
+        "startTimeMillis": { "type": "integer" },
+        "endTimeMillis": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "pausedSeconds": { "type": "integer" },
+        "goalMinutes": { "type": "integer" },
+        "dateKey": { "type": "string" },
+        "manualEntry": { "type": "boolean" },
+        "pomodoroCount": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectId", "subjectName", "studyMode", "startTimeMillis", "endTimeMillis", "durationSeconds", "dateKey", "manualEntry", "createdAt", "updatedAt"]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "To-do, homework, assignment, revision, or exam task.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "taskType": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "examTag": { "type": "string" },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "URGENT"] },
+        "dueDateMillis": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "reminderEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "taskType", "priority", "dueDateMillis", "completed", "createdAt", "updatedAt"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Daily and weekly timetable schedule block.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "slotType": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "examTag": { "type": "string" },
+        "dayOfWeek": { "type": "integer" },
+        "startMinuteOfDay": { "type": "integer" },
+        "endMinuteOfDay": { "type": "integer" },
+        "repeatWeekly": { "type": "boolean" },
+        "reminderEnabled": { "type": "boolean" },
+        "colorHex": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "slotType", "dayOfWeek", "startMinuteOfDay", "endMinuteOfDay", "repeatWeekly", "createdAt", "updatedAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Digital notebook entry with subject, chapter, tags, and optional image.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterName": { "type": "string" },
+        "noteType": { "type": "string" },
+        "tags": { "type": "array" },
+        "pinned": { "type": "boolean" },
+        "imageUri": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "content", "subjectName", "noteType", "pinned", "createdAt", "updatedAt"]
+    },
+    "ExamGoal": {
+      "title": "ExamGoal",
+      "description": "Dedicated board or competitive examination preparation tracker.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examName": { "type": "string" },
+        "targetYear": { "type": "string" },
+        "syllabusSource": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "subjects": { "type": "array" },
+        "mockTestsTaken": { "type": "integer" },
+        "avgMockScore": { "type": "integer" },
+        "pyqSolved": { "type": "integer" },
+        "pyqTotal": { "type": "integer" },
+        "customExam": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examName", "targetYear", "subjects", "mockTestsTaken", "avgMockScore", "pyqSolved", "pyqTotal", "customExam", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Completed practice quiz attempt with score and accuracy.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterName": { "type": "string" },
+        "topicName": { "type": "string" },
+        "totalQuestions": { "type": "integer" },
+        "correctAnswers": { "type": "integer" },
+        "incorrectAnswers": { "type": "integer" },
+        "accuracyPercent": { "type": "integer" },
+        "timeTakenSeconds": { "type": "integer" },
+        "aiGenerated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subjectName", "totalQuestions", "correctAnswers", "incorrectAnswers", "accuracyPercent", "timeTakenSeconds", "aiGenerated", "createdAt"]
+    },
+    "StudyGroup": {
+      "title": "StudyGroup",
+      "description": "Collaborative student study group with daily target and invite code.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "educationLevel": { "type": "string" },
+        "classOrBoard": { "type": "string" },
+        "subjectTag": { "type": "string" },
+        "examTag": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "dailyTargetMinutes": { "type": "integer" },
+        "memberUids": { "type": "array" },
+        "memberCount": { "type": "integer" },
+        "announcement": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "creatorId", "inviteCode", "visibility", "dailyTargetMinutes", "memberUids", "memberCount", "createdAt", "updatedAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Group member study stats and attendance check-in.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "groupVisibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "memberUids": { "type": "array" },
+        "todayMinutes": { "type": "integer" },
+        "totalMinutes": { "type": "integer" },
+        "attendanceDays": { "type": "integer" },
+        "lastCheckInDate": { "type": "string" },
+        "role": { "type": "string", "enum": ["CREATOR", "MEMBER"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "userId", "displayName", "groupVisibility", "memberUids", "todayMinutes", "totalMinutes", "attendanceDays", "role", "createdAt", "updatedAt"]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Moderated study group chat message.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "groupVisibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "memberUids": { "type": "array" },
+        "text": { "type": "string" },
+        "flagged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "senderId", "senderName", "groupVisibility", "memberUids", "text", "flagged", "createdAt"]
+    },
+    "GroupInvite": {
+      "title": "GroupInvite",
+      "description": "Invite code lookup entry mapping 6-char code to groupId.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "groupName": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "groupName", "creatorId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile and settings"
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Student's selected and custom subjects"
+    },
+    "/users/{userId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/Chapter" },
+      "description": "Chapters and topics per subject/exam"
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "Saved study timer and manual sessions"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Homework, assignments, revisions, and exam tasks"
+    },
+    "/users/{userId}/timetable/{slotId}": {
+      "schema": { "$ref": "#/entities/TimetableSlot" },
+      "description": "Daily and weekly timetable schedule slots"
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "Digital notebook entries"
+    },
+    "/users/{userId}/exams/{examId}": {
+      "schema": { "$ref": "#/entities/ExamGoal" },
+      "description": "Board and competitive exam preparation progress"
+    },
+    "/users/{userId}/quizzes/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Completed practice quiz attempts"
+    },
+    "/studyGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/StudyGroup" },
+      "description": "Public and private collaborative study groups"
+    },
+    "/studyGroups/{groupId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Group member leaderboard and attendance stats"
+    },
+    "/studyGroups/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Moderated study group chat messages"
+    },
+    "/groupInvites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/GroupInvite" },
+      "description": "Direct invite code lookup for joining private groups"
+    }
+  }
+}
