@@ -38,7 +38,7 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-     - name: Build APK
+      - name: Build APK
         run: |
           set +e
           chmod +x gradlew
@@ -46,7 +46,7 @@ jobs:
           BUILD_STATUS=$?
 
           echo "===== ERROR DETAILS ====="
-          grep -n -E "What went wrong:|Execution failed for task|Could not|Unresolved reference|Caused by:|FAILURE:" build.log | tail -n 60 || true
+          grep -n -E 'What went wrong:|Execution failed for task|Could not|Unresolved reference|Caused by:|FAILURE:' build.log | tail -n 60 || true
 
           echo "===== LAST 100 LOG LINES ====="
           tail -n 100 build.log
